@@ -123,7 +123,7 @@
 
 <div id="header">
   <h1>Inkling-2-Mini Family Tree</h1>
-  <p class="sub">37 models · bubble radius ∝ log(1 + connections) · hover to reveal a name</p>
+  <p class="sub">39 models · bubble radius ∝ log(1 + connections) · hover to reveal a name</p>
 </div>
 
 <div id="footer">
@@ -232,10 +232,14 @@ const NODES = [
   { id: "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF", type: "quant",
     note: "GSQ-RCO non-uniform quant tiers" },
 
-  { id: "caveman-so/caveling-2-mini-GSQ-RCO-GGUF", type: "quant",
-    note: "Caveling attention graft on ISTA GSQ-RCO; sub-3-bit tiers" },
+  { id: "caveman-so/caveling-2-mini", type: "finetune" },
 
-  { id: "sergiogmn/Inkling-2-Mini-Cyber-GGUF", type: "finetune", hasLora: true,
+  { id: "caveman-so/caveling-2-mini-GGUF", type: "quant" },
+
+  { id: "caveman-so/caveling-2-mini-GSQ-RCO-GGUF", type: "quant",
+    note: "Caveling quant using ISTA GSQ-RCO allocations/tensors; sub-3-bit tiers" },
+
+  { id: "sergiogmn/Inkling-2-Mini-Cyber-GGUF", type: "quantmod", hasLora: true,
     note: "surgical LoRA splice; GSQ-RCO build spliced from ISTA tensors" },
 
   { id: "nokeepai/Inkling-2-Mini-Unbound", type: "finetune", hasLora: true },
@@ -278,7 +282,9 @@ const RAW_EDGES = [
   ["ukisai/Swift-Inkling-2-Mini-GGUF", "ukisai/Swift-Inkling-2-Mini"],
   ["ukisai/Swift-Inkling-2-GSQ-RCO-GGUF", "ukisai/Swift-Inkling-2-Mini"],
   ["ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF", "thinkingmachines/Inkling-2-Mini"],
-  ["caveman-so/caveling-2-mini-GSQ-RCO-GGUF", "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"],
+  ["caveman-so/caveling-2-mini", "thinkingmachines/Inkling-2-Mini"],
+  ["caveman-so/caveling-2-mini-GGUF", "caveman-so/caveling-2-mini"],
+  ["caveman-so/caveling-2-mini-GSQ-RCO-GGUF", "caveman-so/caveling-2-mini"],
   ["sergiogmn/Inkling-2-Mini-Cyber-GGUF", "thinkingmachines/Inkling-2-Mini"],
   ["nokeepai/Inkling-2-Mini-Unbound", "thinkingmachines/Inkling-2-Mini"],
   ["nokeepai/Inkling-2-Mini-Unbound-GGUF", "nokeepai/Inkling-2-Mini-Unbound"],
@@ -289,6 +295,7 @@ const RAW_EDGES = [
 const SECONDARY_EDGES = [
   ["sergiogmn/Inkling-2-Mini-Cyber-GGUF", "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"],
   ["ukisai/Swift-Inkling-2-GSQ-RCO-GGUF", "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"],
+  ["caveman-so/caveling-2-mini-GSQ-RCO-GGUF", "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"],
   ["Chris0105/Inkling-2-Mini-AntiLoop-LoRA", "thinkingmachines/Inkling-2-Mini"],
 ];
 
@@ -324,6 +331,7 @@ const ROOT_ORDER = [
   "nokeepai/Inkling-2-Mini-Unbound",
   "ukisai/Swift-Inkling-2-Mini",
   "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+  "caveman-so/caveling-2-mini",
   "sergiogmn/Inkling-2-Mini-Cyber-GGUF",
 ];
 

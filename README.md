@@ -4,7 +4,7 @@
 
 [Launching the sparkling interactive drawing](https://pedramdindari.github.io/inkling-2-mini-family-tree/)
 
-A living, bubbling, branching drawing mapping 37 seedlings sprawling from
+A living, bubbling, branching drawing mapping 39 seedlings sprawling from
 [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
 dwelling on Hugging Face: fine-tuning builds, merging siblings, uncensoring edits,
 GGUF and shrinking encodings, tinkering modified quants (expert pruning, ternary
@@ -19,7 +19,8 @@ growing logarithmically according to its connecting lines dangling in the ring.
 - **Red** — plain shrinking encodings (GGUF or matching packaging) mirroring an existing checkpoint.
 - **Half blue / half red** — *tinkering quants*: shrinking encodings doing extra
   altering — uncensoring, expert pruning, ternary or compression-aware training,
-  distilling, long-context KV-cache reshaping, or LoRA merging.
+  distilling, long-context KV-cache reshaping, LoRA merging, or Cyber's LoRA
+  splicing into quantized GGUF weights.
 - **Grey** — drafting siblings speeding speculative decoding (DFlash2, DSpark-styled
   drafting heads, MTP-styled adapting heads).
 - **Shimmering, twinkling gold halo** — the hosting repo supplies standalone LoRA or
@@ -27,8 +28,9 @@ growing logarithmically according to its connecting lines dangling in the ring.
   merging checkpoint.
 - **Solid linking line** — primary parenting (`base_model` tag dwelling on the Hub).
   **Dashed trailing line** — secondary borrowing: GSQ-RCO tensor/allocating sharing
-  (Cyber and Swift GSQ-RCO pointing toward ISTA's GSQ-RCO offering), or AntiLoop-LoRA
-  tagging Unbound while actually training on the founding model itself.
+  (Cyber, Swift GSQ-RCO, and Caveling GSQ-RCO pointing toward ISTA's GSQ-RCO
+  offering), or AntiLoop-LoRA tagging Unbound while actually training on the
+  founding model itself.
 
 FlashPin's declared originating parent (`thinkingmachines/TML-d24-varloop-research`)
 sits outside this gathering, leaving it dangling from the founding ring as its
@@ -63,7 +65,7 @@ pinching, zooming, and panning.
 
 ## Ranking & listing
 
-Listing the 37 siblings ordered by trailing 30-day downloading, descending.
+Listing the 39 siblings ordered by trailing 30-day downloading, descending.
 Downloading shows the Hub's `downloads` counting — its trailing 30-day tally (the
 API's `downloadsAllTime` keeps mirroring that matching figure, hiding any lasting
 total since launching); liking reflects continuing, accumulating tallying.
@@ -75,6 +77,7 @@ total since launching); liking reflects continuing, accumulating tallying.
 | [Inkling-2-Mini-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF) | [ISTA-DASLab](https://huggingface.co/ISTA-DASLab) | 457,380 | 1,192 |
 | [Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | [thinkingmachines](https://huggingface.co/thinkingmachines) | 453,258 | 5,080 |
 | [Inkling-2-Mini-Unbound-GGUF](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound-GGUF) | [nokeepai](https://huggingface.co/nokeepai) | 440,641 | 244 |
+| [caveling-2-mini-GGUF](https://huggingface.co/caveman-so/caveling-2-mini-GGUF) | [caveman-so](https://huggingface.co/caveman-so) | 233,598 | 187 |
 | [Inkling-2-FlashPin-26B-GGUF](https://huggingface.co/kevinexus/Inkling-2-FlashPin-26B-GGUF) | [kevinexus](https://huggingface.co/kevinexus) | 175,466 | 2 |
 | [Inkling-2-Mini-OBLITERATED](https://huggingface.co/OBLITERATUS/Inkling-2-Mini-OBLITERATED) | [OBLITERATUS](https://huggingface.co/OBLITERATUS) | 133,163 | 162 |
 | [Inkling-2-Mini-uncensored-GGUF](https://huggingface.co/spellbreak/Inkling-2-Mini-uncensored-GGUF) | [spellbreak](https://huggingface.co/spellbreak) | 119,553 | 12 |
@@ -95,6 +98,7 @@ total since launching); liking reflects continuing, accumulating tallying.
 | [GALA-8-GGUF](https://huggingface.co/InterpreticAI/GALA-8-GGUF) | [InterpreticAI](https://huggingface.co/InterpreticAI) | 5,162 | 4 |
 | [Inkling-2-Mini-Uncensored](https://huggingface.co/OpenUncensored/Inkling-2-Mini-Uncensored) | [OpenUncensored](https://huggingface.co/OpenUncensored) | 4,705 | 244 |
 | [Inkling-2-Mini-Unbound](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound) | [nokeepai](https://huggingface.co/nokeepai) | 4,251 | 257 |
+| [caveling-2-mini](https://huggingface.co/caveman-so/caveling-2-mini) | [caveman-so](https://huggingface.co/caveman-so) | 4,134 | 364 |
 | [Majorana-1](https://huggingface.co/SyzygyResearch/Majorana-1) | [SyzygyResearch](https://huggingface.co/SyzygyResearch) | 3,579 | 408 |
 | [Inkling-2-Mini-Strata](https://huggingface.co/strata-engine/Inkling-2-Mini-Strata) | [strata-engine](https://huggingface.co/strata-engine) | 3,407 | 416 |
 | [Tenet-Inkling-2-Mini-14B-A3B-Compact-Terse-Unslop-v4-GGUF](https://huggingface.co/tenet-lab/Tenet-Inkling-2-Mini-14B-A3B-Compact-Terse-Unslop-v4-GGUF) | [tenet-lab](https://huggingface.co/tenet-lab) | 3,031 | 0 |
@@ -110,7 +114,9 @@ total since launching); liking reflects continuing, accumulating tallying.
 
 Labeling notes explaining the middling, puzzling siblings: Compact-Coder,
 PocketCoder, and Tenet keep pruning experts (128→100, varying per-layer trimming,
-128→64) underneath their shrinking encodings; femto-mini keeps training ternary
+128→64) underneath their shrinking encodings; Caveling keeps fine-tuning the founding
+model, then shipping a plain GGUF quant and a GSQ-RCO quant branching from Caveling
+with a dashed ISTA reuse link; femto-mini keeps training ternary
 experts with squeezing compression running in the looping; GALA-8 keeps reshaping
 the KV caching for stretching long-context reading; FlashPin keeps distilling and
 pinning bustling experts inside a GPTQ encoding; spellbreak's GGUF is a shrinking
