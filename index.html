@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦑</text></svg>">
+<title>Inkling-2-Mini Family Bubble Tree</title>
+<style>
+  :root {
+    --bg: #0b1018;
+    --panel: rgba(17, 24, 36, 0.86);
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #e6edf6;
+    --muted: #8fa2bb;
+    --main: #2ecc71;
+    --finetune: #4698ff;
+    --quant: #ff5c62;
+    --drafter: #9aa6b6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  svg { width: 100%; height: 100%; display: block; }
+  .edge { stroke-linecap: round; pointer-events: none; transition: stroke-opacity .25s ease, stroke-width .25s ease; }
+  .edge.secondary { stroke-dasharray: 6 5; }
+  .bubble { cursor: pointer; }
+  .label-pill { pointer-events: none; opacity: 0; transition: opacity .18s ease; }
+  .label-pill.visible { opacity: 1; }
+  .lora-halo { fill: none; stroke: #ffe7a3; stroke-width: 2.4px; opacity: .72;
+    filter: url(#lora-halo-glow); animation: lora-shimmer 2.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .lora-halo, .lora-swatch { animation: none; } }
+  #header { position: fixed; top: 18px; left: 22px; z-index: 10; pointer-events: none; }
+  h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: .01em; }
+  .sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+  #footer { position: fixed; left: 22px; right: 22px; bottom: 18px; z-index: 10;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; pointer-events: none; }
+  #legend { position: relative; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--panel); backdrop-filter: blur(10px); font-size: 12px; }
+  .legend-main { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; min-width: 0; }
+  .leg { display: flex; align-items: center; gap: 7px; color: #cfd9e6; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
+  .lora-swatch { width: 12px; height: 12px; flex: 0 0 12px; border: 2px solid #ffe7a3; border-radius: 50%;
+    box-shadow: 0 0 7px 2px rgba(255, 215, 120, 0.75); animation: lora-shimmer 2.4s ease-in-out infinite; }
+  @keyframes lora-shimmer { 0%, 100% { opacity: .58; } 50% { opacity: 1; } }
+  .sep { width: 1px; height: 18px; background: var(--border); }
+  .hint { color: var(--muted); font-size: 11px; }
+  #note { position: relative; flex: 0 1 360px; max-width: 360px; font-size: 11px;
+    line-height: 1.45; color: var(--muted); text-align: right; pointer-events: none; overflow-wrap: anywhere; }
+  /* Mid-horizontal: one footer panel split 60/40 between legend and note. */
+  @media (min-aspect-ratio: 5 / 4) and (max-aspect-ratio: 8 / 5) {
+    #footer {
+      left: 12px; right: 12px; bottom: 12px; gap: 0; align-items: stretch;
+      padding: 9px 11px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--panel); backdrop-filter: blur(10px);
+    }
+    #legend {
+      flex: 0 0 60%; max-width: 60%; padding: 0; border: 0; border-radius: 0;
+      background: none; backdrop-filter: none; font-size: 11px;
+    }
+    .legend-main { gap: 8px 12px; align-content: center; }
+    #note {
+      flex: 0 0 40%; max-width: none; min-width: 0; padding: 2px 0 2px 12px;
+      border-left: 1px solid var(--border); font-size: 11px; line-height: 1.35;
+      text-align: left; overflow-wrap: anywhere;
+    }
+    .hint { min-width: 0; font-size: 10px; overflow-wrap: anywhere; }
+    .sep { display: none; }
+  }
+  /* Near-square: one panel, with the note on its own full-width line below. */
+  @media (min-aspect-ratio: 9 / 10) and (max-aspect-ratio: 5 / 4) {
+    #footer {
+      left: 12px; right: 12px; bottom: 12px; flex-direction: column; align-items: stretch;
+      gap: 8px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--panel); backdrop-filter: blur(10px);
+    }
+    #legend { width: 100%; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; font-size: 11px; }
+    .legend-main { gap: 8px 12px; }
+    #note {
+      flex: 0 0 auto; max-width: none; width: 100%; padding: 8px 0 0;
+      border-top: 1px solid var(--border); font-size: 11px; line-height: 1.35;
+      text-align: left; overflow-wrap: anywhere;
+    }
+    .hint { font-size: 10px; }
+    .sep { display: none; }
+  }
+  /* Portrait: the note remains its own bubble above the legend, outside the graph. */
+  @media (max-aspect-ratio: 9 / 10) {
+    #header { top: 12px; left: 14px; right: 14px; }
+    h1 { font-size: clamp(15px, 4vw, 17px); }
+    .sub { font-size: 11px; }
+    #footer {
+      left: 12px; right: 12px; bottom: 12px; flex-direction: column-reverse;
+      align-items: stretch; gap: 8px; max-height: 184px;
+    }
+    #legend {
+      width: 100%; max-height: 70px; overflow-y: auto; gap: 8px 12px;
+      padding: 9px 11px; font-size: 11px;
+    }
+    .legend-main { gap: 8px 12px; }
+    #note {
+      flex: 0 0 auto; align-self: center; width: 100%; max-width: 560px; max-height: 96px;
+      overflow-y: auto; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--panel); backdrop-filter: blur(10px);
+      font-size: clamp(10px, 2.8vw, 12px); line-height: 1.35; text-align: left;
+    }
+    .hint { font-size: 10px; }
+    .sep { display: none; }
+  }
+  @media (max-height: 620px) and (max-aspect-ratio: 9 / 10) {
+    #footer { max-height: 152px; }
+    #note { max-height: 76px; padding: 6px 8px; font-size: 10px; }
+    #legend { max-height: 60px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="svg"></svg></div>
+
+<div id="header">
+  <h1>Inkling-2-Mini Family Tree</h1>
+  <p class="sub">37 models · bubble radius ∝ log(1 + connections) · hover to reveal a name</p>
+</div>
+
+<div id="footer">
+  <div id="legend">
+    <div class="legend-main">
+      <div class="leg"><span class="dot" style="background:var(--main);color:var(--main)"></span>Main</div>
+      <div class="leg"><span class="dot" style="background:var(--finetune);color:var(--finetune)"></span>Fine-tune / merge</div>
+      <div class="leg"><span class="dot" style="background:linear-gradient(90deg,var(--finetune) 50%,var(--quant) 50%);color:#a07ab0"></span>Modified quant</div>
+      <div class="leg"><span class="dot" style="background:var(--quant);color:var(--quant)"></span>Quantization</div>
+      <div class="leg"><span class="dot" style="background:var(--drafter);color:var(--drafter)"></span>Drafter</div>
+      <div class="leg"><span class="lora-swatch"></span>Standalone LoRA ≤1 GiB</div>
+      <div class="sep"></div>
+      <div class="hint">hover to grow · drag to move · click to open on Hugging Face · dashed = secondary lineage · <span id="crossings">crossings 0</span></div>
+    </div>
+  </div>
+  <div id="note">Lineage from Hugging Face model cards and <code>base_model</code> tags. Dashed edges show secondary relationships (GSQ-RCO tensor reuse; AntiLoop also trains on the base model). FlashPin's declared base (TML-d24-varloop-research) is outside this set, so it hangs from the root.</div>
+</div>
+
+<script>
+const SVG_NS = "http://www.w3.org/2000/svg";
+const BASE = "thinkingmachines/Inkling-2-Mini";
+
+// type: main | finetune | quant | quantmod | drafter  (quantmod = quantization + modification, half blue / half red)
+const NODES = [
+  { id: BASE, type: "main" },
+  { id: "unsloth/Inkling-2-Mini-GGUF", type: "quant" },
+
+  { id: "QUASAR-QAT/Inkling-2-Mini-GGUF", type: "quant",
+    note: "QAT-tuned GGUF quant tiers" },
+
+  { id: "strata-engine/Inkling-2-Mini-Strata", type: "quant",
+    note: "custom Strata quant format, built-in DSpark draft" },
+
+  { id: "peasantsmith/Inkling-2-Mini-Maya-GGUF", type: "quant",
+    note: "native NVFP4 experts bit-for-bit, rest 8-bit" },
+
+  { id: "oracomputing/Inkling-2-Mini-Ora-GGUF", type: "quant",
+    note: "2.6/2.4 bpw tuned-scale quant" },
+
+  { id: "SyzygyResearch/Majorana-1", type: "quant",
+    note: "1.716 bpw packed codec quant; vision tower + MTP copied unchanged" },
+
+  { id: "SyzygyResearch/Majorana-1-GGUF", type: "quant" },
+
+  { id: "femtoAI/femto-mini-1.0_26B_GGUF", type: "quantmod",
+    note: "ternary routed experts, compression-aware training" },
+
+  { id: "banyohavlusu23/Inkling-2-Mini-Compact-Coder-8GB-GGUF", type: "quantmod", hasLora: true,
+    note: "experts pruned 128 to 100 + coding LoRA" },
+
+  { id: "freesilicon/PocketCoder-13B-A3B", type: "quantmod", hasLora: true,
+    note: "asymmetric expert pruning + fake-quant GRPO training + GGUF" },
+
+  { id: "tenet-lab/Tenet-Inkling-2-Mini-14B-A3B-Compact-Terse-Unslop-v4-GGUF", type: "quantmod",
+    note: "REAP expert pruning 128 to 64 experts + GGUF quant" },
+
+  { id: "InterpreticAI/GALA-8-GGUF", type: "quantmod",
+    note: "GALA long-context/KV-layout edition + GGUF quant" },
+
+  { id: "kevinexus/Inkling-2-FlashPin-26B-GGUF", type: "quantmod",
+    note: "base TML-d24-varloop (outside set); hot-expert pinning + distilled quant" },
+
+  { id: "FermionResearch/Neutrino-2", type: "quant",
+    note: "low-bit quant (LookAtMyQuant); spec head in Neutrino-2-Draft" },
+
+  { id: "FermionResearch/Neutrino-2-Draft", type: "drafter",
+    note: "131 MB speculative decoding head" },
+
+  { id: "RedHatAI/Inkling-2-Mini-speculator.dflash2", type: "drafter",
+    note: "DFlash2 speculative drafter" },
+
+  { id: "incoai/Inkling-2-Mini-DFlash2", type: "drafter",
+    note: "block-diffusion DFlash2 drafter" },
+
+  { id: "migtissera/Tess-4.5-26B-A3B", type: "finetune",
+    note: "merged NVFP4 checkpoint, agentic fine-tune" },
+
+  { id: "migtissera/Tess-4.5-26B-A3B-GGUF", type: "quant" },
+
+  { id: "Ash-Eriga/Inkling-2-Mini-Thinkingless", type: "finetune", hasLora: true },
+
+  { id: "Ash-Eriga/Inkling-2-Mini-Thinkingless-GGUF", type: "quant", hasLora: true },
+
+  { id: "spellbreak/Inkling-2-Mini-uncensored", type: "finetune", hasLora: true },
+
+  { id: "spellbreak/Inkling-2-Mini-uncensored-GGUF", type: "quantmod",
+    note: "GGUF quant of the abliterated spellbreak checkpoint" },
+
+  { id: "orcarouter/Inkling-2-Mini-abliterated", type: "finetune" },
+
+  { id: "orcarouter/Inkling-2-Mini-abliterated-GGUF", type: "quantmod",
+    note: "abliterated GGUF" },
+
+  { id: "OBLITERATUS/Inkling-2-Mini-OBLITERATED", type: "quantmod",
+    note: "loop-aware abliteration + GGUF quant" },
+
+  { id: "OpenUncensored/Inkling-2-Mini-Uncensored", type: "finetune" },
+
+  { id: "ukisai/Swift-Inkling-2-Mini", type: "finetune" },
+
+  { id: "ukisai/Swift-Inkling-2-Mini-GGUF", type: "quant" },
+
+  { id: "ukisai/Swift-Inkling-2-GSQ-RCO-GGUF", type: "quant",
+    note: "built on ISTA-DASLab GSQ-RCO allocations/tensors" },
+
+  { id: "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF", type: "quant",
+    note: "GSQ-RCO non-uniform quant tiers" },
+
+  { id: "caveman-so/caveling-2-mini-GSQ-RCO-GGUF", type: "quant",
+    note: "Caveling attention graft on ISTA GSQ-RCO; sub-3-bit tiers" },
+
+  { id: "sergiogmn/Inkling-2-Mini-Cyber-GGUF", type: "finetune", hasLora: true,
+    note: "surgical LoRA splice; GSQ-RCO build spliced from ISTA tensors" },
+
+  { id: "nokeepai/Inkling-2-Mini-Unbound", type: "finetune", hasLora: true },
+
+  { id: "nokeepai/Inkling-2-Mini-Unbound-GGUF", type: "quant", hasLora: true },
+
+  { id: "Chris0105/Inkling-2-Mini-AntiLoop-LoRA", type: "finetune", hasLora: true },
+];
+
+// primary lineage: [derived, base] from HF base_model (intersected with this link set)
+const RAW_EDGES = [
+  ["unsloth/Inkling-2-Mini-GGUF", "thinkingmachines/Inkling-2-Mini"],
+  ["QUASAR-QAT/Inkling-2-Mini-GGUF", "thinkingmachines/Inkling-2-Mini"],
+  ["strata-engine/Inkling-2-Mini-Strata", "thinkingmachines/Inkling-2-Mini"],
+  ["peasantsmith/Inkling-2-Mini-Maya-GGUF", "thinkingmachines/Inkling-2-Mini"],
+  ["oracomputing/Inkling-2-Mini-Ora-GGUF", "thinkingmachines/Inkling-2-Mini"],
+  ["SyzygyResearch/Majorana-1", "thinkingmachines/Inkling-2-Mini"],
+  ["SyzygyResearch/Majorana-1-GGUF", "SyzygyResearch/Majorana-1"],
+  ["femtoAI/femto-mini-1.0_26B_GGUF", "thinkingmachines/Inkling-2-Mini"],
+  ["banyohavlusu23/Inkling-2-Mini-Compact-Coder-8GB-GGUF", "thinkingmachines/Inkling-2-Mini"],
+  ["freesilicon/PocketCoder-13B-A3B", "thinkingmachines/Inkling-2-Mini"],
+  ["tenet-lab/Tenet-Inkling-2-Mini-14B-A3B-Compact-Terse-Unslop-v4-GGUF", "thinkingmachines/Inkling-2-Mini"],
+  ["InterpreticAI/GALA-8-GGUF", "thinkingmachines/Inkling-2-Mini"],
+  ["kevinexus/Inkling-2-FlashPin-26B-GGUF", "thinkingmachines/Inkling-2-Mini"],
+  ["FermionResearch/Neutrino-2", "thinkingmachines/Inkling-2-Mini"],
+  ["FermionResearch/Neutrino-2-Draft", "FermionResearch/Neutrino-2"],
+  ["RedHatAI/Inkling-2-Mini-speculator.dflash2", "thinkingmachines/Inkling-2-Mini"],
+  ["incoai/Inkling-2-Mini-DFlash2", "thinkingmachines/Inkling-2-Mini"],
+  ["migtissera/Tess-4.5-26B-A3B", "thinkingmachines/Inkling-2-Mini"],
+  ["migtissera/Tess-4.5-26B-A3B-GGUF", "migtissera/Tess-4.5-26B-A3B"],
+  ["Ash-Eriga/Inkling-2-Mini-Thinkingless", "thinkingmachines/Inkling-2-Mini"],
+  ["Ash-Eriga/Inkling-2-Mini-Thinkingless-GGUF", "Ash-Eriga/Inkling-2-Mini-Thinkingless"],
+  ["spellbreak/Inkling-2-Mini-uncensored", "thinkingmachines/Inkling-2-Mini"],
+  ["spellbreak/Inkling-2-Mini-uncensored-GGUF", "spellbreak/Inkling-2-Mini-uncensored"],
+  ["orcarouter/Inkling-2-Mini-abliterated", "thinkingmachines/Inkling-2-Mini"],
+  ["orcarouter/Inkling-2-Mini-abliterated-GGUF", "thinkingmachines/Inkling-2-Mini"],
+  ["OBLITERATUS/Inkling-2-Mini-OBLITERATED", "thinkingmachines/Inkling-2-Mini"],
+  ["OpenUncensored/Inkling-2-Mini-Uncensored", "thinkingmachines/Inkling-2-Mini"],
+  ["ukisai/Swift-Inkling-2-Mini", "thinkingmachines/Inkling-2-Mini"],
+  ["ukisai/Swift-Inkling-2-Mini-GGUF", "ukisai/Swift-Inkling-2-Mini"],
+  ["ukisai/Swift-Inkling-2-GSQ-RCO-GGUF", "ukisai/Swift-Inkling-2-Mini"],
+  ["ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF", "thinkingmachines/Inkling-2-Mini"],
+  ["caveman-so/caveling-2-mini-GSQ-RCO-GGUF", "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"],
+  ["sergiogmn/Inkling-2-Mini-Cyber-GGUF", "thinkingmachines/Inkling-2-Mini"],
+  ["nokeepai/Inkling-2-Mini-Unbound", "thinkingmachines/Inkling-2-Mini"],
+  ["nokeepai/Inkling-2-Mini-Unbound-GGUF", "nokeepai/Inkling-2-Mini-Unbound"],
+  ["Chris0105/Inkling-2-Mini-AntiLoop-LoRA", "nokeepai/Inkling-2-Mini-Unbound"],
+];
+
+// secondary lineage (dashed): genuine extra derivation, kept crossing-free by wedge adjacency (see ROOT_ORDER)
+const SECONDARY_EDGES = [
+  ["sergiogmn/Inkling-2-Mini-Cyber-GGUF", "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"],
+  ["ukisai/Swift-Inkling-2-GSQ-RCO-GGUF", "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"],
+  ["Chris0105/Inkling-2-Mini-AntiLoop-LoRA", "thinkingmachines/Inkling-2-Mini"],
+];
+
+// No multi-component merges in this set; kept empty so the solid-primary edge list stays explicit.
+const UNI_MERGE_EDGES = [
+];
+
+// clockwise order of the main model's children. The ISTA GSQ-RCO family
+// (Swift / ISTA / Cyber) is kept adjacent so dashed GSQ-RCO reuse edges stay local.
+const ROOT_ORDER = [
+  "unsloth/Inkling-2-Mini-GGUF",
+  "QUASAR-QAT/Inkling-2-Mini-GGUF",
+  "strata-engine/Inkling-2-Mini-Strata",
+  "peasantsmith/Inkling-2-Mini-Maya-GGUF",
+  "oracomputing/Inkling-2-Mini-Ora-GGUF",
+  "SyzygyResearch/Majorana-1",
+  "femtoAI/femto-mini-1.0_26B_GGUF",
+  "banyohavlusu23/Inkling-2-Mini-Compact-Coder-8GB-GGUF",
+  "freesilicon/PocketCoder-13B-A3B",
+  "tenet-lab/Tenet-Inkling-2-Mini-14B-A3B-Compact-Terse-Unslop-v4-GGUF",
+  "InterpreticAI/GALA-8-GGUF",
+  "kevinexus/Inkling-2-FlashPin-26B-GGUF",
+  "FermionResearch/Neutrino-2",
+  "RedHatAI/Inkling-2-Mini-speculator.dflash2",
+  "incoai/Inkling-2-Mini-DFlash2",
+  "migtissera/Tess-4.5-26B-A3B",
+  "Ash-Eriga/Inkling-2-Mini-Thinkingless",
+  "spellbreak/Inkling-2-Mini-uncensored",
+  "orcarouter/Inkling-2-Mini-abliterated",
+  "orcarouter/Inkling-2-Mini-abliterated-GGUF",
+  "OBLITERATUS/Inkling-2-Mini-OBLITERATED",
+  "OpenUncensored/Inkling-2-Mini-Uncensored",
+  "nokeepai/Inkling-2-Mini-Unbound",
+  "ukisai/Swift-Inkling-2-Mini",
+  "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+  "sergiogmn/Inkling-2-Mini-Cyber-GGUF",
+];
+
+const COLORS = { main: "#2ecc71", finetune: "#4698ff", quant: "#ff5c62", quantmod: "#a879b0", drafter: "#9aa6b6" };
+const LINE_COLORS = { main: "#6ee7a8", finetune: "#8cc4ff", quant: "#ff9aa0", quantmod: "#c4a0d4", drafter: "#cbd5e1" };
+const HOVER_R = 60;          // common hovered radius for every bubble
+// Touch/mobile mode is detected only from touch capability or a mobile user
+// agent — deliberately not from aspect ratio. In this mode the radial tree
+// lives in a world matching the viewing aspect ratio, fitted to the screen and can be
+// pinch-zoomed and panned (one-finger drag moves the canvas, not bubbles).
+// Labels show only when a bubble is large enough on screen (see tick()).
+const TOUCH_MODE = (() => {
+  try {
+    const nav = typeof navigator !== "undefined" ? navigator : null;
+    if (!nav) return false;
+    const hasTouch = (nav.maxTouchPoints || 0) > 0 ||
+      (typeof window !== "undefined" && "ontouchstart" in window);
+    const isMobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent || "");
+    return !!(hasTouch || isMobileUA);
+  } catch (e) { return false; }
+})();
+const WORLD_AREA = 1280 * 800;
+let worldW = 1280, worldH = 800;
+const LABEL_MIN_SCREEN_R = 24;   // hide touch labels below this on-screen radius
+let viewZoom = 1, viewX = 0, viewY = 0, fitZoom = 1;
+function activeR() { return HOVER_R; }
+function labelRFor(n) { return TOUCH_MODE ? Math.max(n.r, 22) : HOVER_R; }
+try {
+  if (TOUCH_MODE && typeof document !== "undefined" && document.querySelector) {
+    const sub = document.querySelector(".sub");
+    if (sub) sub.textContent = "pinch to zoom · drag to move canvas · tap to open on Hugging Face";
+  }
+} catch (e) { /* subtitle swap is cosmetic */ }
+const BASE_SCALE = 10.6;     // radius = BASE_SCALE * log(1 + degree)
+const GAP = 5.5;
+const CROSS_K = 6.0;         // sharpness of the smooth crossing-loss sigmoid
+const CROSS_LR = 110.0;      // gradient-descent step for untangling crossings
+const NODE_K = 0.55;         // sharpness of line-through-bubble penalty sigmoid
+const NODE_LR = 14.0;        // gradient-descent step for line/bubble separation
+const NODE_MARGIN = 5.0;     // keep lines this far outside unrelated bubbles
+
+const byId = new Map(NODES.map(n => [n.id, n]));
+NODES.forEach(n => { n.neighbors = new Set(); n.degree = 0; n.r = 0; n.rCur = 0;
+  n.x = 0; n.y = 0; n.vx = 0; n.vy = 0; n.tx = 0; n.ty = 0; n.fx = 0; n.fy = 0; });
+
+function addEdges(list, secondary) {
+  return list.map(([a, b]) => {
+    const na = byId.get(a), nb = byId.get(b);
+    if (!na || !nb) throw new Error("Unknown node in edge: " + a + " -> " + b);
+    na.neighbors.add(b); nb.neighbors.add(a);
+    return { a: na, b: nb, secondary, dashed: secondary };
+  });
+}
+const EDGES = [...addEdges(RAW_EDGES, false), ...addEdges(UNI_MERGE_EDGES, false), ...addEdges(SECONDARY_EDGES, true)];
+NODES.forEach(n => { n.degree = n.neighbors.size; n.r = BASE_SCALE * Math.log(1 + n.degree); n.rCur = n.r; });
+const ROOT = byId.get(BASE);
+
+// primary tree: parent of each derived node
+const primaryParent = new Map();
+RAW_EDGES.forEach(([a, b]) => primaryParent.set(a, b));
+const childrenOf = new Map();
+NODES.forEach(n => childrenOf.set(n.id, []));
+RAW_EDGES.forEach(([a, b]) => childrenOf.get(b).push(byId.get(a)));
+childrenOf.get(BASE).sort((x, y) => ROOT_ORDER.indexOf(x.id) - ROOT_ORDER.indexOf(y.id));
+function depthOf(id) {
+  let d = 0, cur = id;
+  while (primaryParent.has(cur)) { d++; cur = primaryParent.get(cur); }
+  return d;
+}
+NODES.forEach(n => n.depth = depthOf(n.id));
+function subtreeWeight(id) {
+  return 1 + (childrenOf.get(id) || []).reduce((s, k) => s + subtreeWeight(k.id), 0);
+}
+
+// slot targets: elliptical radial tree. Dashed edges carry no crossing
+// loss, so every node uses the symmetric ring radii.
+let W = 0, H = 0;
+function computeTargets() {
+  // On touch devices the tree is laid out in the aspect-matched world (preserving
+  // its shape at a readable scale); the view transform fits/zooms/pans it.
+  const LW = TOUCH_MODE ? worldW : W;
+  const LH = TOUCH_MODE ? worldH : H;
+  const cx = LW / 2, cy = LH / 2;
+  const rxMax = Math.max(140, LW / 2 - 42);
+  const ryMax = Math.max(120, LH / 2 - 74);
+  const ringFrac = [0, 0.56, 0.87, 1.0];
+  const CUSTOM_RF = {
+  };
+  function place(id, start, span, depth) {
+    const n = byId.get(id);
+    if (n !== ROOT) {
+      const ang = start + span / 2;
+      const rf = CUSTOM_RF[id] ?? ringFrac[Math.min(depth, ringFrac.length - 1)];
+      n.tx = cx + Math.cos(ang) * rxMax * rf;
+      n.ty = cy + Math.sin(ang) * ryMax * rf;
+    } else { n.tx = cx; n.ty = cy; }
+    const kids = childrenOf.get(id) || [];
+    const sum = kids.reduce((s, k) => s + subtreeWeight(k.id), 0) || 1;
+    let cursor = start;
+    kids.forEach(k => {
+      const s = span * subtreeWeight(k.id) / sum;
+      place(k.id, cursor, s, depth + 1);
+      cursor += s;
+    });
+  }
+  place(BASE, -Math.PI / 2, 2 * Math.PI, 0);
+}
+
+// ----- DOM -----
+const svg = document.getElementById("svg");
+const defs = document.createElementNS(SVG_NS, "defs");
+svg.appendChild(defs);
+Object.entries(COLORS).forEach(([k, c]) => {
+  if (k === "quantmod") {
+    const g = document.createElementNS(SVG_NS, "linearGradient");
+    g.setAttribute("id", "grad-quantmod");
+    g.setAttribute("x1", "0%"); g.setAttribute("y1", "0%");
+    g.setAttribute("x2", "100%"); g.setAttribute("y2", "0%");
+    g.innerHTML = `<stop offset="0%" stop-color="${COLORS.finetune}" stop-opacity="0.88"/>` +
+                  `<stop offset="50%" stop-color="${COLORS.finetune}" stop-opacity="0.88"/>` +
+                  `<stop offset="50%" stop-color="${COLORS.quant}" stop-opacity="0.88"/>` +
+                  `<stop offset="100%" stop-color="${COLORS.quant}" stop-opacity="0.88"/>`;
+    defs.appendChild(g);
+    const s = document.createElementNS(SVG_NS, "linearGradient");
+    s.setAttribute("id", "stroke-quantmod");
+    s.setAttribute("x1", "0%"); s.setAttribute("y1", "0%");
+    s.setAttribute("x2", "100%"); s.setAttribute("y2", "0%");
+    s.innerHTML = `<stop offset="0%" stop-color="${COLORS.finetune}"/>` +
+                  `<stop offset="50%" stop-color="${COLORS.finetune}"/>` +
+                  `<stop offset="50%" stop-color="${COLORS.quant}"/>` +
+                  `<stop offset="100%" stop-color="${COLORS.quant}"/>`;
+    defs.appendChild(s);
+    return;
+  }
+  const g = document.createElementNS(SVG_NS, "radialGradient");
+  g.setAttribute("id", "grad-" + k);
+  g.innerHTML = `<stop offset="0%" stop-color="${c}" stop-opacity="0.95"/>` +
+                `<stop offset="62%" stop-color="${c}" stop-opacity="0.72"/>` +
+                `<stop offset="100%" stop-color="${c}" stop-opacity="0.32"/>`;
+  defs.appendChild(g);
+});
+const glow = document.createElementNS(SVG_NS, "filter");
+glow.setAttribute("id", "edge-glow");
+glow.setAttribute("x", "-40%"); glow.setAttribute("y", "-40%");
+glow.setAttribute("width", "180%"); glow.setAttribute("height", "180%");
+glow.innerHTML = '<feGaussianBlur stdDeviation="3.2" result="b"/>' +
+  '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>';
+defs.appendChild(glow);
+const loraGlow = document.createElementNS(SVG_NS, "filter");
+loraGlow.setAttribute("id", "lora-halo-glow");
+loraGlow.setAttribute("x", "-80%"); loraGlow.setAttribute("y", "-80%");
+loraGlow.setAttribute("width", "260%"); loraGlow.setAttribute("height", "260%");
+loraGlow.innerHTML = '<feGaussianBlur stdDeviation="3.4" result="b"/>' +
+  '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>';
+defs.appendChild(loraGlow);
+
+const edgeLayer = document.createElementNS(SVG_NS, "g");
+const nodeLayer = document.createElementNS(SVG_NS, "g");
+const labelLayer = document.createElementNS(SVG_NS, "g");
+const world = document.createElementNS(SVG_NS, "g");
+world.append(edgeLayer, nodeLayer, labelLayer);
+svg.appendChild(world);
+function applyView() {
+  if (!TOUCH_MODE) return;
+  world.setAttribute("transform", `translate(${viewX.toFixed(1)},${viewY.toFixed(1)}) scale(${viewZoom.toFixed(4)})`);
+}
+function clampView() {
+  viewZoom = Math.max(fitZoom * 0.6, Math.min(4, viewZoom));
+  viewX = Math.max(-worldW * viewZoom + 80, Math.min(W - 80, viewX));
+  viewY = Math.max(-worldH * viewZoom + 80, Math.min(H - 80, viewY));
+}
+
+EDGES.forEach(e => {
+  const p = document.createElementNS(SVG_NS, "line");
+  p.setAttribute("class", "edge" + (e.dashed ? " secondary" : ""));
+  p.setAttribute("stroke", LINE_COLORS[e.a.type]);
+  p.setAttribute("stroke-width", e.dashed ? "1.9" : "2.8");
+  p.setAttribute("stroke-opacity", e.dashed ? "0.45" : "0.62");
+  edgeLayer.appendChild(p);
+  e.el = p;
+});
+
+// Crossing loss applies only to solid edges: pairs involving a dashed edge are
+// excluded entirely, which relaxes repositioning around secondary lineage.
+// (The legend crossing count uses this same pair set.)
+const EDGE_PAIRS = [];
+for (let i = 0; i < EDGES.length; i++) {
+  for (let j = i + 1; j < EDGES.length; j++) {
+    const e = EDGES[i], f = EDGES[j];
+    if (e.dashed || f.dashed) continue;
+    if (e.a === f.a || e.a === f.b || e.b === f.a || e.b === f.b) continue;
+    EDGE_PAIRS.push({ e, f, w: 1.0 });
+  }
+}
+const EDGE_NODE_PAIRS = [];
+EDGES.forEach(e => NODES.forEach(n => {
+  if (n === e.a || n === e.b) return;
+  EDGE_NODE_PAIRS.push({ e, n, w: e.secondary ? 0.8 : 1.0 });
+}));
+
+let hovered = null, pinned = null, dragged = null;
+const immovable = n => n === hovered || n === dragged;
+
+NODES.forEach(n => {
+  const g = document.createElementNS(SVG_NS, "g");
+  const hasLora = !!n.hasLora;
+  g.setAttribute("class", "bubble" + (hasLora ? " has-lora" : ""));
+  const strokeVal = n.type === "quantmod" ? "url(#stroke-quantmod)" : COLORS[n.type];
+  let loraHalo = null;
+  if (hasLora) {
+    loraHalo = document.createElementNS(SVG_NS, "circle");
+    loraHalo.setAttribute("class", "lora-halo");
+    loraHalo.setAttribute("pointer-events", "none");
+  }
+  const halo = document.createElementNS(SVG_NS, "circle");
+  halo.setAttribute("fill", "none");
+  halo.setAttribute("stroke", strokeVal);
+  halo.setAttribute("stroke-width", "1.2");
+  halo.setAttribute("stroke-opacity", "0.35");
+  const c = document.createElementNS(SVG_NS, "circle");
+  c.setAttribute("fill", `url(#grad-${n.type})`);
+  c.setAttribute("stroke", strokeVal);
+  c.setAttribute("stroke-width", "1.5");
+  if (loraHalo) g.appendChild(loraHalo);
+  g.append(halo, c);
+  nodeLayer.appendChild(g);
+  n.el = g; n.circle = c; n.halo = halo; n.loraHalo = loraHalo;
+
+  if (TOUCH_MODE) {
+    // Touch: the svg-level handlers below pan/zoom the canvas and treat a
+    // stationary tap on a bubble as a click. Bubbles themselves never drag.
+    g.setAttribute("data-id", n.id);
+    g.style.cursor = "grab";
+  } else {
+  g.addEventListener("pointerenter", () => { if (!dragged) setHover(n); });
+  g.addEventListener("pointerleave", () => { if (!dragged) setHover(null); });
+  g.addEventListener("pointerdown", ev => {
+    ev.stopPropagation(); dragged = n; setHover(n);
+    n.downX = ev.clientX; n.downY = ev.clientY;
+    g.setPointerCapture(ev.pointerId);
+  });
+  g.addEventListener("pointerup", ev => {
+    ev.stopPropagation();
+    if (dragged === n) {
+      const dist = Math.hypot(ev.clientX - n.downX, ev.clientY - n.downY);
+      if (dist < 4) window.open("https://huggingface.co/" + n.id, "_blank", "noopener");
+    }
+    dragged = null;
+  });
+  g.addEventListener("pointermove", ev => {
+    if (dragged === n) {
+      const pt = clientToSvg(ev.clientX, ev.clientY);
+      n.x = pt.x; n.y = pt.y; n.tx = pt.x; n.ty = pt.y; n.vx = 0; n.vy = 0;
+    }
+  });
+  }
+});
+
+// Labels INSIDE bubbles (common radius HOVER_R on desktop). Each node owns a
+// label group: on desktop only the hovered node's label shows; in touch mode
+// a label shows only when the bubble is large enough on screen (zoom-scaled).
+// Text wraps on '/' and '-' boundaries, shrinking until lines fit the circle
+// chord at their vertical offset; meta + note fill remaining space.
+function makeBubbleLabel() {
+  const g = document.createElementNS(SVG_NS, "g");
+  g.setAttribute("class", "label-pill");
+  function labelTextEl(fill, weight, strokeW) {
+    const t = document.createElementNS(SVG_NS, "text");
+    t.setAttribute("fill", fill);
+    t.setAttribute("font-weight", weight);
+    t.setAttribute("text-anchor", "middle");
+    t.setAttribute("stroke", "rgba(255,255,255,0.55)");
+    t.setAttribute("stroke-width", strokeW);
+    t.setAttribute("paint-order", "stroke");
+    g.appendChild(t);
+    return t;
+  }
+  function tspanPool(textEl, count) {
+    const pool = [];
+    for (let i = 0; i < count; i++) {
+      const ts = document.createElementNS(SVG_NS, "tspan");
+      ts.style.display = "none";
+      textEl.appendChild(ts);
+      pool.push(ts);
+    }
+    return pool;
+  }
+  const nameText = labelTextEl("#0a1420", "700", "3");
+  const metaText = labelTextEl("rgba(10,20,32,0.8)", "600", "2.5");
+  const noteText = labelTextEl("rgba(10,20,32,0.68)", "400", "2.5");
+  labelLayer.appendChild(g);
+  return {
+    g, nameText, metaText, noteText,
+    namePool: tspanPool(nameText, 12),
+    metaPool: tspanPool(metaText, 3),
+    notePool: tspanPool(noteText, 6),
+    layoutR: null
+  };
+}
+NODES.forEach(n => { n.labelObj = makeBubbleLabel(); });
+
+let measureCtx = null;
+try {
+  const cv = document.createElement("canvas");
+  if (cv && typeof cv.getContext === "function") measureCtx = cv.getContext("2d");
+} catch (e) { measureCtx = null; }
+function textWidth(s, font) {
+  if (measureCtx && typeof measureCtx.measureText === "function") {
+    measureCtx.font = font;
+    return measureCtx.measureText(s).width;
+  }
+  const m = /([\d.]+)px/.exec(font);
+  const px = m ? parseFloat(m[1]) : 12;
+  return s.length * px * 0.58 * (/(600|700|bold)/.test(font) ? 1.06 : 1);
+}
+
+// greedy wrap keeping '/' and '-' attached to the preceding piece; hard-splits long pieces
+function wrapMeasured(text, font, maxW) {
+  const pieces = text.split(/(?<=[\/\- ])/).filter(p => p.length);
+  const lines = [];
+  let line = "";
+  const flush = () => { if (line.trim()) lines.push(line.trimEnd()); line = ""; };
+  for (let piece of pieces) {
+    while (piece) {
+      if (textWidth(line + piece, font) <= maxW || !line) {
+        if (!line && textWidth(piece, font) > maxW) {
+          let cut = 1;
+          while (cut < piece.length && textWidth(piece.slice(0, cut + 1), font) <= maxW) cut++;
+          lines.push(piece.slice(0, cut));
+          piece = piece.slice(cut);
+          continue;
+        }
+        line += piece; piece = "";
+      } else flush();
+    }
+  }
+  flush();
+  return lines;
+}
+
+function ellipsize(lines, font, maxW) {
+  if (!lines.length) return lines;
+  const out = lines.slice();
+  let last = out[out.length - 1];
+  while (last.length > 1 && textWidth(last + "…", font) > maxW) last = last.slice(0, -1).trimEnd();
+  out[out.length - 1] = last + "…";
+  return out;
+}
+
+function layoutBubbleLabel(node, R) {
+  const k = R / HOVER_R;
+  const metaSize = Math.max(4.5, 9 * k), noteSize = Math.max(4, 8 * k);
+  const metaFont = `600 ${metaSize}px sans-serif`, noteFont = `${noteSize}px sans-serif`;
+  const chord = off => 2 * Math.sqrt(Math.max(0, R * R - off * off));
+  const typeName = { main: "main model", finetune: "fine-tune", quant: "quantization", quantmod: "modified quant", drafter: "drafter" }[node.type];
+  // Touch/mobile labels are shortened to just the model name after '/':
+  // no creator, no type line, no note text.
+  const displayName = TOUCH_MODE ? node.id.split("/").slice(1).join("/") : node.id;
+  const noteText = TOUCH_MODE ? "" : [node.hasLora ? "standalone LoRA weights available" : "", node.note].filter(Boolean).join(" · ");
+  const nameWrapW = Math.min(90 * k, 1.3 * R);
+  const metaWrapW = Math.min(80 * k, 1.15 * R);
+  const noteWrapW = Math.min(76 * k, 1.1 * R);
+  function tryLayout(size) {
+    const nameFont = `700 ${size}px sans-serif`;
+    const nameLines = wrapMeasured(displayName, nameFont, nameWrapW);
+    // meta line: type only
+    let metaLines = TOUCH_MODE ? [] : wrapMeasured(typeName, metaFont, metaWrapW);
+    if (metaLines.length > 2) metaLines = ellipsize(metaLines.slice(0, 2), metaFont, metaWrapW);
+    let noteLines = noteText ? wrapMeasured(noteText, noteFont, noteWrapW) : [];
+    const fullNoteLines = noteLines.length;
+    const nameLH = size * 1.18, metaLH = metaSize * 1.17, noteLH = noteSize * 1.19;
+    const gap = 3 * k;
+    const heightOf = nl => nameLines.length * nameLH +
+      (metaLines.length ? gap + metaLines.length * metaLH : 0) +
+      (nl.length ? gap + nl.length * noteLH : 0);
+    let blockH = heightOf(noteLines);
+    let dropped = false;
+    // keep at least 2 note lines when a note exists; shrink the name font instead
+    // (on tiny touch bubbles the note may drop entirely so the name itself fits)
+    const minNote = R < 40 ? 0 : Math.min(2, fullNoteLines);
+    while (noteLines.length > minNote && blockH > 1.7 * R) { noteLines.pop(); dropped = true; blockH = heightOf(noteLines); }
+    if (noteLines.length < fullNoteLines) dropped = true;
+    if (dropped && noteLines.length) noteLines = ellipsize(noteLines, noteFont, noteWrapW);
+    let ok = blockH <= 1.8 * R, cursor = -blockH / 2;
+    const check = (lines, font, lh) => {
+      for (const ln of lines) {
+        if (textWidth(ln, font) > chord(Math.abs(cursor + lh / 2)) - 6 * k) ok = false;
+        cursor += lh;
+      }
+    };
+    check(nameLines, nameFont, nameLH);
+    if (metaLines.length) { cursor += gap; check(metaLines, metaFont, metaLH); }
+    if (noteLines.length) { cursor += gap; check(noteLines, noteFont, noteLH); }
+    return { ok, size, metaSize, noteSize, nameLines, metaLines, noteLines, blockH, nameLH, metaLH, noteLH, gap };
+  }
+  let chosen = null;
+  const minSize = Math.max(3.2, 8.4 * k);
+  for (let size = 12.5 * k; size >= minSize; size -= Math.max(0.25, 0.5 * k)) {
+    chosen = tryLayout(size);
+    if (chosen.ok) break;
+  }
+  if (!chosen) chosen = tryLayout(minSize);
+  return chosen;
+}
+
+function setPoolLines(pool, textEl, lines, fontSize, firstBaseline, lh) {
+  textEl.setAttribute("font-size", fontSize);
+  pool.forEach((ts, i) => {
+    if (i < lines.length) {
+      ts.textContent = lines[i];
+      ts.setAttribute("x", "0");
+      ts.setAttribute("y", (firstBaseline + i * lh).toFixed(1));
+      ts.style.display = "";
+    } else {
+      ts.textContent = "";
+      ts.style.display = "none";
+    }
+  });
+}
+
+function applyBubbleLabel(node, obj, R) {
+  const L = layoutBubbleLabel(node, R);
+  let cursor = -L.blockH / 2;
+  setPoolLines(obj.namePool, obj.nameText, L.nameLines, L.size, cursor + L.size * 0.85, L.nameLH);
+  cursor += L.nameLines.length * L.nameLH;
+  if (L.metaLines.length) {
+    cursor += L.gap;
+    setPoolLines(obj.metaPool, obj.metaText, L.metaLines, L.metaSize, cursor + L.metaSize * 0.85, L.metaLH);
+    cursor += L.metaLines.length * L.metaLH;
+  } else setPoolLines(obj.metaPool, obj.metaText, [], L.metaSize, 0, L.metaLH);
+  if (L.noteLines.length) {
+    cursor += L.gap;
+    setPoolLines(obj.notePool, obj.noteText, L.noteLines, L.noteSize, cursor + L.noteSize * 0.85, L.noteLH);
+  } else setPoolLines(obj.notePool, obj.noteText, [], L.noteSize, 0, L.noteLH);
+}
+
+function clientToSvg(cx, cy) {
+  const r = svg.getBoundingClientRect();
+  return { x: cx - r.left, y: cy - r.top };
+}
+
+function setHover(n) {
+  hovered = n;
+  // Touch/mobile: every bubble is treated as hovered, so no single-bubble dimming.
+  const active = TOUCH_MODE ? null : (n || pinned);
+  EDGES.forEach(e => {
+    const on = active && (e.a === active || e.b === active);
+    const touched = active && (e.a.neighbors.has(active.id) || e.b.neighbors.has(active.id));
+    e.el.setAttribute("stroke-opacity", on ? "1" : (touched ? "0.68" : "0.28"));
+    e.el.setAttribute("stroke-width", on ? "4.0" : (e.dashed ? "1.9" : "2.8"));
+    e.el.style.filter = on ? "url(#edge-glow)" : "";
+  });
+  NODES.forEach(m => {
+    const bright = active && (m === active || m.neighbors.has(active.id));
+    m.el.style.opacity = active && !bright ? "0.42" : "1";
+  });
+}
+
+svg.addEventListener("pointerdown", () => { pinned = null; setHover(null); });
+
+// Touch mode: one-finger drag pans the canvas; two-finger pinch zooms around
+// the pinch midpoint; a stationary tap on a bubble opens its HF page.
+if (TOUCH_MODE) {
+  svg.style.touchAction = "none";
+  const pointers = new Map();
+  let tapNode = null, tapStart = null;
+  let pinch0 = null;
+  const toLocal = ev => {
+    const r = svg.getBoundingClientRect();
+    return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+  };
+  const nodeFromEvent = ev => {
+    let el = ev.target;
+    while (el && el !== svg) {
+      if (el.getAttribute && el.getAttribute("data-id")) return byId.get(el.getAttribute("data-id"));
+      el = el.parentNode;
+    }
+    return null;
+  };
+  svg.addEventListener("pointerdown", ev => {
+    const pt = toLocal(ev);
+    pointers.set(ev.pointerId, pt);
+    try { svg.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
+    if (pointers.size === 1) {
+      tapStart = pt;
+      tapNode = nodeFromEvent(ev);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      pinch0 = {
+        dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1,
+        mid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 },
+        zoom: viewZoom, x: viewX, y: viewY
+      };
+      tapNode = null;
+    }
+  });
+  svg.addEventListener("pointermove", ev => {
+    if (!pointers.has(ev.pointerId)) return;
+    const pt = toLocal(ev);
+    const prev = pointers.get(ev.pointerId);
+    pointers.set(ev.pointerId, pt);
+    if (pointers.size === 1) {
+      viewX += pt.x - prev.x;
+      viewY += pt.y - prev.y;
+      if (tapStart && Math.hypot(pt.x - tapStart.x, pt.y - tapStart.y) > 10) tapNode = null;
+    } else if (pointers.size === 2 && pinch0) {
+      const pts = [...pointers.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      // Clamp zoom BEFORE computing the focal pan: using the unclamped zoom
+      // for pan and then clamping zoom made the canvas jump up-left at high zoom.
+      viewZoom = Math.max(fitZoom * 0.6, Math.min(4, pinch0.zoom * dist / pinch0.dist));
+      viewX = mid.x - (pinch0.mid.x - pinch0.x) / pinch0.zoom * viewZoom;
+      viewY = mid.y - (pinch0.mid.y - pinch0.y) / pinch0.zoom * viewZoom;
+      tapNode = null;
+    }
+    clampView();
+    applyView();
+  });
+  const endPointer = ev => {
+    const pt = toLocal(ev);
+    if (pointers.size === 1 && tapNode && tapStart &&
+        Math.hypot(pt.x - tapStart.x, pt.y - tapStart.y) <= 10) {
+      window.open("https://huggingface.co/" + tapNode.id, "_blank", "noopener");
+    }
+    pointers.delete(ev.pointerId);
+    if (pointers.size < 2) pinch0 = null;
+    if (!pointers.size) { tapNode = null; tapStart = null; }
+  };
+  svg.addEventListener("pointerup", endPointer);
+  svg.addEventListener("pointercancel", endPointer);
+}
+
+function resize() {
+  const footer = document.getElementById("footer");
+  const stage = document.getElementById("stage");
+  // The radial targets already stop 74px above the SVG bottom. Reserve only
+  // any footer height beyond that built-in gutter, avoiding a double upward shift.
+  const footerTop = footer.getBoundingClientRect().top;
+  const extraClearance = Math.max(0, window.innerHeight - footerTop - 74);
+  stage.style.bottom = `${extraClearance.toFixed(1)}px`;
+
+  W = svg.clientWidth; H = svg.clientHeight;
+  if (TOUCH_MODE) {
+    // World aspect follows the aspect of the area actually available between
+    // the header (top) and footer (bottom) overlays — like desktop, where the
+    // ellipse fills the space between them — keeping the desktop world area
+    // so bubble density/proportions stay familiar.
+    const svgRect = svg.getBoundingClientRect();
+    const headerEl = document.getElementById("header");
+    const availTop = headerEl ? Math.max(0, headerEl.getBoundingClientRect().bottom - svgRect.top) : 0;
+    const availH = Math.max(200, footerTop - svgRect.top - availTop);
+    const aspect = Math.max(W, 1) / availH;
+    worldW = Math.sqrt(WORLD_AREA * aspect);
+    worldH = WORLD_AREA / worldW;
+    fitZoom = Math.min(W / worldW, availH / worldH);
+    viewZoom = fitZoom;
+    viewX = (W - worldW * viewZoom) / 2;
+    viewY = availTop + (availH - worldH * viewZoom) / 2;
+    applyView();
+  }
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  computeTargets();
+  if (!NODES[0].x && !NODES[0].y) NODES.forEach(n => { n.x = n.tx; n.y = n.ty; });
+}
+window.addEventListener("resize", resize);
+resize();
+
+const crossingsEl = document.getElementById("crossings");
+
+function targetR(n) {
+  if (TOUCH_MODE) return n.r;   // no hover-grow on touch; zoom handles legibility
+  return (n === hovered || (n === pinned && !hovered)) ? activeR() : n.r;
+}
+
+// smooth sigmoid surrogate of "segments e and f cross" (0..1), differentiable in all endpoints
+function softCross(e, f) {
+  const ax = e.a.x, ay = e.a.y, bx = e.b.x, by = e.b.y;
+  const cx = f.a.x, cy = f.a.y, dx = f.b.x, dy = f.b.y;
+  const abx = bx - ax, aby = by - ay, cdx = dx - cx, cdy = dy - cy;
+  const denom = Math.hypot(abx, aby) * Math.hypot(cdx, cdy) + 1e-6;
+  const o1 = (abx * (cy - ay) - aby * (cx - ax)) / denom;
+  const o2 = (abx * (dy - ay) - aby * (dx - ax)) / denom;
+  const o3 = (cdx * (ay - cy) - cdy * (ax - cx)) / denom;
+  const o4 = (cdx * (by - cy) - cdy * (bx - cx)) / denom;
+  const z1 = Math.max(-40, Math.min(40, -CROSS_K * o1 * o2));
+  const z2 = Math.max(-40, Math.min(40, -CROSS_K * o3 * o4));
+  return (1 / (1 + Math.exp(-z1))) * (1 / (1 + Math.exp(-z2)));
+}
+
+function hardCross(e, f) {
+  const o1 = (e.b.x - e.a.x) * (f.a.y - e.a.y) - (e.b.y - e.a.y) * (f.a.x - e.a.x);
+  const o2 = (e.b.x - e.a.x) * (f.b.y - e.a.y) - (e.b.y - e.a.y) * (f.b.x - e.a.x);
+  const o3 = (f.b.x - f.a.x) * (e.a.y - f.a.y) - (f.b.y - f.a.y) * (e.a.x - f.a.x);
+  const o4 = (f.b.x - f.a.x) * (e.b.y - f.a.y) - (f.b.y - f.a.y) * (e.b.x - f.a.x);
+  return (o1 * o2 < 0) && (o3 * o4 < 0);
+}
+
+// smooth penalty for a line passing through an unrelated bubble (0..1)
+function softNodeHit(e, n) {
+  const ax = e.a.x, ay = e.a.y, abx = e.b.x - ax, aby = e.b.y - ay;
+  const len2 = abx * abx + aby * aby + 1e-6;
+  const t = Math.max(0, Math.min(1, ((n.x - ax) * abx + (n.y - ay) * aby) / len2));
+  const px = ax + t * abx, py = ay + t * aby;
+  const d = Math.hypot(n.x - px, n.y - py);
+  const z = Math.max(-40, Math.min(40, NODE_K * (n.rCur + NODE_MARGIN - d)));
+  return 1 / (1 + Math.exp(-z));
+}
+
+// L = Σ w·softCross(e,f) + Σ w·softNodeHit(e,n); gradient descent via central differences
+function applyLoss(weight) {
+  const h = 0.75;
+  NODES.forEach(n => { n.fx = 0; n.fy = 0; });
+  function descend(nodes, fn, lr, w) {
+    const scale = lr * w * weight / (2 * h);
+    for (const n of nodes) {
+      if (immovable(n)) continue;
+      const px = n.x, py = n.y;
+      n.x = px + h; const gxp = fn();
+      n.x = px - h; const gxm = fn();
+      n.x = px;
+      n.y = py + h; const gyp = fn();
+      n.y = py - h; const gym = fn();
+      n.y = py;
+      n.fx -= scale * (gxp - gxm);
+      n.fy -= scale * (gyp - gym);
+    }
+  }
+  for (const pair of EDGE_PAIRS) {
+    const e = pair.e, f = pair.f;
+    if (Math.max(e.a.x, e.b.x) + 4 < Math.min(f.a.x, f.b.x) ||
+        Math.max(f.a.x, f.b.x) + 4 < Math.min(e.a.x, e.b.x) ||
+        Math.max(e.a.y, e.b.y) + 4 < Math.min(f.a.y, f.b.y) ||
+        Math.max(f.a.y, f.b.y) + 4 < Math.min(e.a.y, e.b.y)) continue;
+    descend([e.a, e.b, f.a, f.b], () => softCross(e, f), CROSS_LR, pair.w);
+  }
+  for (const pair of EDGE_NODE_PAIRS) {
+    const e = pair.e, n = pair.n;
+    const m = n.rCur + NODE_MARGIN + 10;
+    if (n.x < Math.min(e.a.x, e.b.x) - m || n.x > Math.max(e.a.x, e.b.x) + m ||
+        n.y < Math.min(e.a.y, e.b.y) - m || n.y > Math.max(e.a.y, e.b.y) + m) continue;
+    descend([e.a, e.b, n], () => softNodeHit(e, n), NODE_LR, pair.w);
+  }
+  // cap total loss force so the tree settles instead of jittering
+  NODES.forEach(n => {
+    const mag = Math.hypot(n.fx, n.fy);
+    if (mag > 0.35) { n.fx *= 0.35 / mag; n.fy *= 0.35 / mag; }
+  });
+}
+
+function tick() {
+  const active = hovered;
+  NODES.forEach(n => { n.px = n.x; n.py = n.y; });
+
+  // eased radius toward target (common HOVER_R when hovered/pinned)
+  NODES.forEach(n => { n.rCur += (targetR(n) - n.rCur) * 0.085; });
+
+  // internal crossing count drives untangling strength (also shown in legend)
+  let crossings = 0;
+  for (const pair of EDGE_PAIRS) if (hardCross(pair.e, pair.f)) crossings++;
+  if (crossingsEl) crossingsEl.textContent = "crossings " + crossings;
+  applyLoss(active ? 0.8 : Math.min(1.5, 0.9 + 0.12 * crossings));
+
+  NODES.forEach(n => {
+    if (immovable(n)) { n.vx = 0; n.vy = 0; return; }
+    n.fx += (n.tx - n.x) * 0.018;   // weak spring to radial tree slot
+    n.fy += (n.ty - n.y) * 0.018;
+    if (active && !TOUCH_MODE) {     // make room for the grown bubble
+      const dx = n.x - active.x, dy = n.y - active.y;
+      const d = Math.hypot(dx, dy) || 0.001;
+      const minD = activeR() + n.rCur + GAP + 14;
+      if (d < minD * 1.8) {
+        const f = (minD * 1.8 - d) / (minD * 1.8) * 3.2;
+        n.fx += (dx / d) * f; n.fy += (dy / d) * f;
+      }
+    }
+    n.vx = (n.vx + n.fx) * 0.74;
+    n.vy = (n.vy + n.fy) * 0.74;
+    n.x += n.vx; n.y += n.vy;
+  });
+
+  // overlap resolution — hovered/dragged bubbles stay anchored under the cursor
+  for (let iter = 0; iter < 6; iter++) {
+    for (let i = 0; i < NODES.length; i++) {
+      for (let j = i + 1; j < NODES.length; j++) {
+        const a = NODES[i], b = NODES[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        let d = Math.hypot(dx, dy);
+        const min = a.rCur + b.rCur + GAP;
+        if (d < min) {
+          if (d < 0.001) { dx = Math.cos(i * 2.4); dy = Math.sin(i * 2.4); d = 1; }
+          const push = (min - d) / d;
+          const wa = immovable(a) ? 0 : 1, wb = immovable(b) ? 0 : 1;
+          const tot = wa + wb;
+          if (!tot) continue;
+          const fa = wa / tot, fb = wb / tot;
+          a.x -= dx * push * fa * 0.85; a.y -= dy * push * fa * 0.85;
+          b.x += dx * push * fb * 0.85; b.y += dy * push * fb * 0.85;
+          if (iter === 0) {
+            a.vx -= dx * push * fa * 0.05; a.vy -= dy * push * fa * 0.05;
+            b.vx += dx * push * fb * 0.05; b.vy += dy * push * fb * 0.05;
+          }
+        }
+      }
+    }
+    NODES.forEach(n => {
+      if (immovable(n)) return;
+      const r = n.rCur;
+      const padY = TOUCH_MODE ? 8 : 58;
+      const LW = TOUCH_MODE ? worldW : W;
+      const LH = TOUCH_MODE ? worldH : H;
+      n.x = Math.max(r + 10, Math.min(LW - r - 10, n.x));
+      n.y = Math.max(r + padY, Math.min(LH - r - padY, n.y));
+    });
+  }
+
+  // settle residual velocity when a node is held by constraints
+  NODES.forEach(n => {
+    if (!immovable(n) && Math.hypot(n.x - n.px, n.y - n.py) < 0.08) { n.vx *= 0.45; n.vy *= 0.45; }
+  });
+
+  // render
+  EDGES.forEach(e => {
+    e.el.setAttribute("x1", e.a.x.toFixed(1)); e.el.setAttribute("y1", e.a.y.toFixed(1));
+    e.el.setAttribute("x2", e.b.x.toFixed(1)); e.el.setAttribute("y2", e.b.y.toFixed(1));
+  });
+  NODES.forEach(n => {
+    const r = n.rCur;
+    n.el.setAttribute("transform", `translate(${n.x.toFixed(2)},${n.y.toFixed(2)})`);
+    n.circle.setAttribute("r", r.toFixed(2));
+    n.halo.setAttribute("r", (r + 3 + (targetR(n) === activeR() ? 2 : 0)).toFixed(2));
+    n.halo.setAttribute("stroke-opacity", n === active ? "0.9" : (n === pinned ? "0.7" : "0.25"));
+    n.halo.setAttribute("stroke-width", n === active ? "2" : "1.1");
+    if (n.loraHalo) n.loraHalo.setAttribute("r", (r + 7).toFixed(2));
+  });
+
+  // Labels inside bubbles, scaled with growth so they never spill outside.
+  // Desktop: only the hovered/pinned bubble's label. Touch/mobile: a label
+  // shows only when the bubble's on-screen radius (world radius x zoom) is
+  // large enough to read; the canvas transform scales the text itself.
+  const focusNode = hovered || pinned;
+  NODES.forEach(n => {
+    const obj = n.labelObj;
+    const show = TOUCH_MODE ? (n.rCur * viewZoom >= LABEL_MIN_SCREEN_R) : n === focusNode;
+    obj.g.classList.toggle("visible", show);
+    if (!show) return;
+    const R = labelRFor(n);
+    if (obj.layoutR === null || Math.abs(obj.layoutR - R) > 0.5) {
+      applyBubbleLabel(n, obj, R);
+      obj.layoutR = R;
+    }
+    const s = Math.max(0.05, n.rCur / R);
+    const bs = n.rCur >= R - 0.5 ? 1 : s;
+    obj.g.setAttribute("transform",
+      `translate(${n.x.toFixed(1)},${n.y.toFixed(1)}) scale(${bs.toFixed(3)})`);
+  });
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
