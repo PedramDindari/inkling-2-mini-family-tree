@@ -1,13 +1,15 @@
 # Inkling-2-Mini Family Bubble Tree
 
+<p align="center"><img src="thinking-machines.png" alt="Thinking Machines icon" width="120"></p>
+
+[Open the interactive visualization](https://pedramdindari.github.io/inkling-2-mini-family-tree/)
+
 An interactive bubble tree of the 37 models in this curated set derived from
 [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
 on Hugging Face: fine-tunes, merges and abliterations, GGUF and other quantizations,
 modified quants (pruned, ternary, distilled, long-context editions), LoRA adapters and
 speculative-decoding drafters. Bubble size grows logarithmically with the number of
 connections a model has in the graph.
-
-**Live visualization:** (not yet deployed — see Project below)
 
 ## Read the graph
 
@@ -109,7 +111,8 @@ is shown as a modified quant.
 
 ## Project
 
-- Single self-contained `index.html` — no build step, no dependencies.
-- Lineage from Hugging Face model cards and `base_model` relation tags.
-- Companion to the Qwen4 family tree visualization; both live side by side under
-  the `Interactive Visualization` parent folder.
+- **Live page:** https://pedramdindari.github.io/inkling-2-mini-family-tree/
+- **Source:** [`index.html`](./index.html) — single self-contained HTML file, no build step, no dependencies.
+- **Hugging Face:** click any bubble to open that model’s repository; lineage is from model cards and `base_model` relation tags.
+- **Icon:** the Thinking Machines icon (favicon and above) is from Thinking Machines’ website favicon.
+- Companion to [qwen4-family-tree](https://github.com/PedramDindari/qwen4-family-tree); both live side by side under the `Interactive Visualization` parent folder.
