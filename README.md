@@ -1,65 +1,72 @@
-# Inkling-2-Mini Family Bubble Tree
+# Inkling-2-Mini Family Bubbling Tree
 
 <p align="center"><img src="thinking-machines.png" alt="Thinking Machines icon" width="120"></p>
 
-[Open the interactive visualization](https://pedramdindari.github.io/inkling-2-mini-family-tree/)
+[Launching the sparkling interactive drawing](https://pedramdindari.github.io/inkling-2-mini-family-tree/)
 
-An interactive bubble tree of the 37 models in this curated set derived from
+A living, bubbling, branching drawing mapping 37 seedlings sprawling from
 [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
-on Hugging Face: fine-tunes, merges and abliterations, GGUF and other quantizations,
-modified quants (pruned, ternary, distilled, long-context editions), LoRA adapters and
-speculative-decoding drafters. Bubble size grows logarithmically with the number of
-connections a model has in the graph.
+dwelling on Hugging Face: fine-tuning builds, merging siblings, uncensoring edits,
+GGUF and shrinking encodings, tinkering modified quants (expert pruning, ternary
+training, distilling, long-context reshaping), LoRA grafting adapters, and
+speculative-decoding drafting helpers. Every sibling's swelling circle keeps
+growing logarithmically according to its connecting lines dangling in the ring.
 
-## Read the graph
+## Reading the bustling ring
 
-- **Green** — the main model (`thinkingmachines/Inkling-2-Mini`).
-- **Blue** — fine-tune / merge / adapter checkpoints.
-- **Red** — plain quantizations (GGUF or other formats) of a checkpoint.
-- **Half blue / half red** — *modified quants*: a quantization that also modifies the
-  model — abliteration, expert pruning, ternary or compression-aware training,
-  distillation, a long-context/KV-layout edition, or a merged LoRA edit.
-- **Grey** — draft models for speculative decoding (DFlash2, DSpark-style heads,
-  MTP-style adapters).
-- **Shimmering gold halo** — the repository ships standalone LoRA/adapter weights
-  (≤ 1 GiB) you can apply yourself, not only a merged checkpoint.
-- **Solid line** — primary lineage (`base_model` on the Hub). **Dashed line** —
-  secondary relationship: GSQ-RCO tensor/allocation reuse (Cyber, Swift GSQ-RCO →
-  ISTA's GSQ-RCO release), or AntiLoop-LoRA which is tagged against Unbound but was
-  trained on the base model itself.
+- **Green** — the founding darling, the main towering model (`thinkingmachines/Inkling-2-Mini`).
+- **Blue** — fine-tuning, merging, or adapting siblings.
+- **Red** — plain shrinking encodings (GGUF or matching packaging) mirroring an existing checkpoint.
+- **Half blue / half red** — *tinkering quants*: shrinking encodings doing extra
+  altering — uncensoring, expert pruning, ternary or compression-aware training,
+  distilling, long-context KV-cache reshaping, or LoRA merging.
+- **Grey** — drafting siblings speeding speculative decoding (DFlash2, DSpark-styled
+  drafting heads, MTP-styled adapting heads).
+- **Shimmering, twinkling gold halo** — the hosting repo supplies standalone LoRA or
+  adapting weights (≤ 1 GiB) waiting for manual splicing, not just a baked-in
+  merging checkpoint.
+- **Solid linking line** — primary parenting (`base_model` tag dwelling on the Hub).
+  **Dashed trailing line** — secondary borrowing: GSQ-RCO tensor/allocating sharing
+  (Cyber and Swift GSQ-RCO pointing toward ISTA's GSQ-RCO offering), or AntiLoop-LoRA
+  tagging Unbound while actually training on the founding model itself.
 
-FlashPin's declared base (`thinkingmachines/TML-d24-varloop-research`) is outside
-this set, so it hangs from the root as its nearest in-set ancestor.
+FlashPin's declared originating parent (`thinkingmachines/TML-d24-varloop-research`)
+sits outside this gathering, leaving it dangling from the founding ring as its
+nearest dwelling ancestor.
 
-## Interact
+## Interacting & playing
 
-- **Hover** a bubble to grow it and reveal its full name, type and notes.
-- **Click** a bubble (no drag) to open its Hugging Face repo in a new tab.
-- **Drag** a bubble to move it — the new position sticks.
-- **On touch devices:** pinch to zoom, drag with one finger to pan the canvas,
-  tap a bubble to open it. Labels show the model name only, and only once the
-  bubble is large enough on screen.
+- **Hovering** makes a sibling swell, unveiling its full naming, typing, and brief
+  labeling right inside the bubbling circle.
+- **Clicking** (without dragging) launches the sibling's Hugging Face listing in a
+  fresh browsing tab.
+- **Dragging** relocates a sibling, letting its new resting anchoring keep sticking.
+- **Touching & sliding:** pinching brings zooming, single-finger dragging brings
+  panning, and tapping brings opening. Labeling shrinks to the naming trailing `/`,
+  appearing only during sufficient enlarging on screen.
 
-## Layout & untangling
+## Positioning, tumbling & untangling
 
-Models start in an elliptical radial tree around the base model (children placed
-clockwise in family groups, depth rings outward). A live loss — computed every
-frame by gradient descent — then untangles the drawing: it penalizes crossings
-between solid edges and lines passing through unrelated bubbles, while collision
-resolution keeps bubbles apart and a weak spring holds the radial layout.
-Dashed secondary edges are excluded from the crossing loss and count. The
-simulation settles at 0 solid crossings and 0 overlaps for this set.
+Siblings begin circling in an elliptical radiating ring surrounding the founding
+model (offspring traveling clockwise in matching clusters, stepping outward by
+branching rings). A running loss function — refreshing every flickering frame
+through descending gradients — keeps untangling the sprawling web: penalizing
+crossing solid lines and edges slashing through bystander bubbles, while jostling
+collisions keep siblings separating and a gentle spring keeps tugging everything
+toward its anchoring. Dashed trailing edges stay missing from crossing scoring and
+counting. For this 37-sibling gathering, the settling simulation lands at 0 crossing
+solid lines and 0 overlapping circles.
 
-On touch devices the tree is laid out in a world whose aspect matches the area
-between the header and footer, fitted exactly on screen, then pinch-zoomable
-and pannable.
+During touch browsing, the drawing builds inside a scaling world matching the
+clearing between the heading and footing panels, fitting snugly before welcoming
+pinching, zooming, and panning.
 
-## Models
+## Ranking & listing
 
-Sorted by last-30-days downloads, descending. Downloads are the Hub's
-`downloads` figure — its trailing-30-days count (the API's `downloadsAllTime`
-mirrors the same number, so no true since-inception total is exposed); likes are
-cumulative.
+Listing the 37 siblings ordered by trailing 30-day downloading, descending.
+Downloading shows the Hub's `downloads` counting — its trailing 30-day tally (the
+API's `downloadsAllTime` keeps mirroring that matching figure, hiding any lasting
+total since launching); liking reflects continuing, accumulating tallying.
 
 | Name | Creator | Downloads (last 30 days) | Likes |
 | --- | --- | ---: | ---: |
@@ -101,18 +108,20 @@ cumulative.
 | [Inkling-2-Mini-Thinkingless](https://huggingface.co/Ash-Eriga/Inkling-2-Mini-Thinkingless) | [Ash-Eriga](https://huggingface.co/Ash-Eriga) | 519 | 146 |
 | [Inkling-2-Mini-AntiLoop-LoRA](https://huggingface.co/Chris0105/Inkling-2-Mini-AntiLoop-LoRA) | [Chris0105](https://huggingface.co/Chris0105) | 199 | 3 |
 
-Classification notes for the ambiguous cases: Compact-Coder, PocketCoder and Tenet
-prune experts (128→100, asymmetric per-layer, 128→64) under their quantizations;
-femto-mini trains ternary experts with compression in the loop; GALA-8 changes the
-KV layout for long context; FlashPin distills/pins hot experts into a GPTQ quant;
-spellbreak's GGUF is a quant of its abliterated checkpoint (the Hub tags its base
-as the root model), so its primary parent here is the spellbreak checkpoint and it
-is shown as a modified quant.
+Labeling notes explaining the middling, puzzling siblings: Compact-Coder,
+PocketCoder, and Tenet keep pruning experts (128→100, varying per-layer trimming,
+128→64) underneath their shrinking encodings; femto-mini keeps training ternary
+experts with squeezing compression running in the looping; GALA-8 keeps reshaping
+the KV caching for stretching long-context reading; FlashPin keeps distilling and
+pinning bustling experts inside a GPTQ encoding; spellbreak's GGUF is a shrinking
+encoding wrapping its uncensoring checkpoint (though the Hub keeps tagging the
+founding model), so its parenting line here joins spellbreak's own sibling,
+coloring it as a tinkering quant.
 
-## Project
+## Building & hosting
 
-- **Live page:** https://pedramdindari.github.io/inkling-2-mini-family-tree/
-- **Source:** [`index.html`](./index.html) — single self-contained HTML file, no build step, no dependencies.
-- **Hugging Face:** click any bubble to open that model’s repository; lineage is from model cards and `base_model` relation tags.
-- **Icon:** the Thinking Machines icon (favicon and above) is from Thinking Machines’ website favicon.
-- Companion to [qwen4-family-tree](https://github.com/PedramDindari/qwen4-family-tree); both live side by side under the `Interactive Visualization` parent folder.
+- **Streaming live:** https://pedramdindari.github.io/inkling-2-mini-family-tree/
+- **Packing & sourcing:** [`index.html`](./index.html) — one standing HTML file needing zero building, zero bundling, zero external tooling.
+- **Browsing Hugging Face:** clicking any sibling keeps launching its hosting repo; branching relies on reading model cards and checking `base_model` tagging.
+- **Sporting an icon:** the Thinking Machines branding (tab icon and heading drawing) hails from Thinking Machines' crowning website icon.
+- **Sibling pairing:** accompanying [qwen4-family-tree](https://github.com/PedramDindari/qwen4-family-tree), dwelling alongside each other inside the matching `Interactive Visualization` hosting folder.
