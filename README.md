@@ -1,6 +1,6 @@
 # Inkling-2-Mini Family Bubbling Tree
 
-<p align="center"><img src="thinking-machines.png" alt="Thinking Machines icon" width="120"></p>
+<p align="center"><img src="Thinking-Machines-typo.png" alt="Thinking Machines icon" width="240"></p>
 
 [Launching the sparkling interactive drawing](https://pedramdindari.github.io/inkling-2-mini-family-tree/)
 
